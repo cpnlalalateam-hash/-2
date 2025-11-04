@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>犬タイプ診断テスト</title>
+<style>
+body {
+  font-family: "Hiragino Maru Gothic ProN", sans-serif;
+  background: #f7f7f7;
+  margin: 0;
+  padding: 20px;
+  text-align: center;
+}
+h1 { color: #444; }
+#quiz-area, #result { 
+  background: white; 
+  border-radius: 15px; 
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1); 
+  padding: 20px; 
+  max-width: 600px; 
+  margin: 20px auto;
+}
+button {
+  background: #ff9800;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  cursor: pointer;
+  margin: 10px;
+  font-size: 16px;
+}
+button:hover { background: #e68900; }
+img.dog-image {
+  width: 250px;
+  border-radius: 15px;
+  margin: 10px 0;
+}
+#affinity-section {
+  display: none;
+  margin-top: 20px;
+  border-top: 1px solid #ccc;
+  padding-top: 15px;
+}
+.share-buttons a {
+  display: inline-block;
+  margin: 5px;
+  text-decoration: none;
+  color: white;
+  padding: 10px 15px;
+  border-radius: 6px;
+}
+.share-x { background-color: #000; }
+.share-ig { background-color: #d6249f; }
+</style>
+</head>
+<body>
+
+<h1>🐾 あなたの魂の犬診断 🐾</h1>
+
+<div id="quiz-area">
+  <p>名前（任意）: <input type="text" id="user-name" placeholder="例: ふみ"></p>
+
+  <h3>Q1. 初対面の人と話すとき、どちらが多い？</h3>
+  <label><input type="radio" name="q1" value="E"> 話しかけるほう</label><br>
+  <label><input type="radio" name="q1" value="I"> 話しかけられるほう</label>
+
+  <h3>Q2. 休日の過ごし方は？</h3>
+  <label><input type="radio" name="q2" value="S"> 現実的な趣味に没頭する</label><br>
+  <label><input type="radio" name="q2" value="N"> 想像や夢の世界に浸る</label>
+
+  <h3>Q3. どちらを信頼する？</h3>
+  <label><input type="radio" name="q3" value="T"> 論理と事実</label><br>
+  <label><input type="radio" name="q3" value="F"> 感情と直感</label>
+
+  <h3>Q4. 計画を立てるときは？</h3>
+  <label><input type="radio" name="q4" value="J"> 綿密にスケジュール化</label><br>
+  <label><input type="radio" name="q4" value="P"> その時の流れで決める</label>
+
+  <h3>Q5. 困っている人を見ると？</h3>
+  <label><input type="radio" name="q5" value="F"> すぐ助けたくなる</label><br>
+  <label><input type="radio" name="q5" value="T"> まず状況を分析して考える</label>
+
+  <h3>Q6. 仕事・課題への向き合い方は？</h3>
+  <label><input type="radio" name="q6" value="J"> 計画的に片付けたい</label><br>
+  <label><input type="radio" name="q6" value="P"> ギリギリでも勢いで乗り切る</label>
+
+  <h3>Q7. グループの中での自分は？</h3>
+  <label><input type="radio" name="q7" value="E"> みんなを盛り上げる側</label><br>
+  <label><input type="radio" name="q7" value="I"> 静かに観察する側</label>
+
+  <button onclick="diagnose()">診断する🐶</button>
+</div>
+
+<div id="result" style="display:none;">
+  <h2 id="diagnosed-name"></h2>
+  <p id="dog-type-catchphrase"></p>
+  <img id="dog-image" class="dog-image" src="" alt="犬の画像">
+  <p id="dog-type-detail"></p>
+  <p><strong>あなたのタイプコード：</strong> <span id="your-code"></span></p>
+
+  <div class="share-buttons">
+    <a id="share-x" class="share-x" target="_blank">Xでシェア</a>
+    <a id="share-ig" class="share-ig" target="_blank">Instagram風シェア</a>
+  </div>
+
+  <div id="affinity-section">
+    <h3>🐾 相性占い 🐾</h3>
+    <p>相手のタイプコードを入力してください（例: ENFP）</p>
+    <input type="text" id="partner-code" placeholder="例: INFJ">
+    <button onclick="checkAffinity()">相性を診断</button>
+    <div id="affinity-result-text"></div>
+  </div>
+
+  <button onclick="resetQuiz()">もう一度診断する</button>
+</div>
+
+<script>
+// 犬タイプ辞書（画像URLを追加）
+const DOG_TYPES = {
+"ESTP": { name: "ボクサー", catchphrase: "場の空気を変える行動派パフォーマー", detail: "行動力と社交性が魅力のエンターテイナー。", affinity: ["ISTJ", "ISFP", "ESFP"], conflict: ["INFP", "INTJ"], img: "https://cdn.pixabay.com/photo/2016/02/22/17/55/boxer-1210559_1280.jpg" },
+"ESFP": { name: "ダルメシアン", catchphrase: "注目を集めるエネルギッシュなスター", detail: "パーティーの中心に立ち、輝きを放つ天性のムードメーカー。", affinity: ["ISTP", "ISFJ", "ESTP"], conflict: ["INTJ", "ENTJ"], img: "https://cdn.pixabay.com/photo/2016/02/19/10/00/dalmatian-1209621_1280.jpg" },
+"ENFP": { name: "ゴールデン・レトリバー", catchphrase: "無限の愛を配る太陽の犬", detail: "誰にでも優しく、明るく、温かな空気を作る共感型リーダー。", affinity: ["ISTJ", "INFJ", "ENTJ"], conflict: ["ISTP", "ESTP"], img: "https://cdn.pixabay.com/photo/2017/09/25/13/12/dog-2785074_1280.jpg" },
+// 他タイプもここに追加可能
+};
+
+// コード診断関数
+function determineCode() {
+  const answers = { E:0, I:0, S:0, N:0, T:0, F:0, J:0, P:0 };
+  let count = 0;
+  for (let i=1; i<=7; i++){
+    const checked = document.querySelector(`input[name="q${i}"]:checked`);
+    if (checked){ answers[checked.value]++; count++; }
+  }
+  if (count !== 7){ alert("⚠️ すべての質問に回答してください。"); return null; }
+  const code = 
+    (answers.E >= answers.I ? 'E':'I') +
+    (answers.S >= answers.N ? 'S':'N') +
+    (answers.T >= answers.F ? 'T':'F') +
+    (answers.J >= answers.P ? 'J':'P');
+  return code;
+}
+
+function diagnose(){
+  const code = determineCode();
+  if (!code) return;
+  const userName = document.getElementById('user-name').value || 'あなた';
+  const type = DOG_TYPES[code];
+  if (!type){ alert("診断タイプが未登録です。"); return; }
+
+  document.getElementById('diagnosed-name').innerText = `${userName}さんの魂の犬種は【${type.name}】`;
+  document.getElementById('dog-type-catchphrase').innerText = type.catchphrase;
+  document.getElementById('dog-type-detail').innerText = type.detail;
+  document.getElementById('your-code').innerText = code;
+  document.getElementById('dog-image').src = type.img;
+
+  document.getElementById('quiz-area').style.display = 'none';
+  document.getElementById('result').style.display = 'block';
+  document.getElementById('affinity-section').style.display = 'block';
+
+  localStorage.setItem('myDogType', code);
+
+  // SNSシェアリンク設定
+  const shareText = encodeURIComponent(`${userName}さんの犬タイプは【${type.name}】(${code}) 🐶✨`);
+  document.getElementById('share-x').href = `https://twitter.com/intent/tweet?text=${shareText}&url=${location.href}`;
+  document.getElementById('share-ig').href = `https://www.instagram.com/create/story/`;
+}
+
+function checkAffinity(){
+  const myCode = localStorage.getItem('myDogType');
+  const partnerCode = document.getElementById('partner-code').value.toUpperCase().trim();
+  const resultText = document.getElementById('affinity-result-text');
+  if (!DOG_TYPES[myCode] || !DOG_TYPES[partnerCode]){
+    resultText.innerHTML = '<span style="color:red;">⚠️ 相手コードが無効です。</span>';
+    return;
+  }
+  const myType = DOG_TYPES[myCode];
+  const partnerType = DOG_TYPES[partnerCode];
+  let msg="";
+  if (myType.affinity.includes(partnerCode)){
+    msg = `<span style="color:#d04040;">奇跡のコンビネーション！</span>補い合う最高の関係。`;
+  } else if (myType.conflict.includes(partnerCode)){
+    msg = `<span style="color:#555;">価値観が真逆で衝突する関係。</span>`;
+  } else if (myCode===partnerCode){
+    msg = `<span style="color:#008000;">共鳴する盟友！</span>心の奥で理解し合える。`;
+  } else {
+    msg = `<span style="color:#4682b4;">穏やかで安定した関係。</span>`;
+  }
+  resultText.innerHTML = `<strong>${myType.name}</strong> と <strong>${partnerCode} (${partnerType.name})</strong> の相性は：<br>${msg}`;
+}
+
+function resetQuiz(){
+  document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);
+  document.getElementById('quiz-area').style.display='block';
+  document.getElementById('result').style.display='none';
+  document.getElementById('affinity-section').style.display='none';
+  localStorage.removeItem('myDogType');
+}
+</script>
+
+</body>
+</html>
